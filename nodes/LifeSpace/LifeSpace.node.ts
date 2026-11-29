@@ -1606,6 +1606,7 @@ export class LifeSpace implements INodeType {
         if (!selected) return { fields: [] };
         const operation = loadOptionParameter(this, 'operation') || 'create';
         const writableFields = selected.model.fields
+          .filter((field) => field.encrypted !== true)
           .filter((field) => !field.readOnly && (operation !== 'update' || !field.immutable))
           .filter((field) => field.type !== 'date')
           .filter((field) => field.relation?.lookup.supported !== true);

@@ -535,11 +535,14 @@ function capabilityQuerySchema(model: DiscoveryModel, key: string): AgentToolSch
 
 function mutationFields(model: DiscoveryModel, operation: 'create' | 'update'): DiscoveryField[] {
   return model.fields
-    .filter((field) => !field.readOnly)
+    .filter((field) => field.encrypted !== true && !field.readOnly)
     .filter((field) => operation === 'create' || !field.immutable);
 }
 
 function mutationSchema(model: DiscoveryModel, operation: 'create' | 'update'): AgentToolSchema {
+  if (operation === 'create' && model.fields.some((field) => field.encrypted === true && field.required === true)) {
+    throw new Error('LifeSpace model requires a client-encrypted field; create requires an encryption-aware client');
+  }
   const properties: Record<string, JsonSchema> = {};
   const required: string[] = [];
 
