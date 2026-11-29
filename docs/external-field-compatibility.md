@@ -38,3 +38,8 @@ LifeSpace is the source of truth for field type, writable/read-only state, query
 ### Upload capability
 
 External `file_ref_list` remains read-only in ordinary Record mutation. When Runtime Discovery exposes `field.upload = { supported: true, maxBytes }`, the Workflow node may use the LifeSpace Upload Session. It never turns the field into a writable array and never contains Provider-specific Notion logic. The signed R2 URL is used without the LifeSpace Authorization header. Native `file` / `file_list` fields carry stable `fil_*` references; binary upload is a separate operation that returns the reference for later Record mutation.
+
+
+## Native client-encrypted fields (candidate compatibility)
+
+When current Native discovery marks `encrypted: true`, ordinary resource mapping, binary upload options and Agent Create/Update inputs omit those fields. An Agent Create requiring an encrypted field fails closed rather than requesting plaintext. The binary upload workflow refuses encryption metadata in a begin response before PUT. It does not negotiate encryption or store/derive keys. Advanced raw HTTP consumers may forward pre-encrypted values under the canonical Core contract; Core remains authoritative. Ordinary fields and External Provider behavior are unchanged. This is adapter compatibility only, not an encryption SDK or a release announcement.

@@ -50,6 +50,10 @@ function sessionData(
   response: unknown,
 ): UploadSessionData {
   const data = objectData(context, itemIndex, response, 'LifeSpace upload session');
+  // An unaware adapter must never PUT plaintext to an encrypted staging URL.
+  if (Object.prototype.hasOwnProperty.call(data, 'encryption') || Object.prototype.hasOwnProperty.call(data, 'fileId')) {
+    throw new NodeOperationError(context.getNode(), 'Client-encrypted File upload requires a trusted encryption-aware client', { itemIndex });
+  }
   const upload = data.upload;
   if (
     typeof data.id !== 'string'
@@ -93,7 +97,7 @@ function sessionData(
 }
 
 export function uploadableFields(model: DiscoveryModel): DiscoveryField[] {
-  return model.fields.filter((field) => (
+  return model.fields.filter((field) => field.encrypted !== true && (
     ((field.type === 'file' || field.type === 'file_list') && field.readOnly !== true)
     || (field.type === 'file_ref_list' && field.upload?.supported === true)
   ));
